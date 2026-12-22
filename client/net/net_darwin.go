@@ -9,6 +9,7 @@ import (
 	"sync"
 	"syscall"
 
+	"github.com/libp2p/go-netroute"
 	log "github.com/sirupsen/logrus"
 	"golang.org/x/sys/unix"
 )
@@ -172,4 +173,35 @@ func applyBoundIfToSocket(network, address string, c syscall.RawConn) error {
 		return fmt.Errorf("control: %w", err)
 	}
 	return controlErr
+}
+
+// routedIntoVPN reports whether the kernel's unscoped route for the
+// destination of a connection leaves through NetBird's own interface. Only
+// such connections need the binding, to keep them out of the tunnel; the
+// others are reached the way the routing table says. An address that cannot
+// be looked up counts as routed into the VPN, so its socket keeps the binding.
+func routedIntoVPN(address string) bool {
+	vpnName := GetVPNInterfaceName()
+	if vpnName == "" {
+		return false
+	}
+
+	host, _, err := net.SplitHostPort(address)
+	if err != nil {
+		return true
+	}
+	addr, err := netip.ParseAddr(host)
+	if err != nil {
+		return true
+	}
+
+	routes, err := netroute.New()
+	if err != nil {
+		return true
+	}
+	iface, _, _, err := routes.Route(addr.WithZone("").AsSlice())
+	if err != nil || iface == nil {
+		return true
+	}
+	return iface.Name == vpnName
 }
