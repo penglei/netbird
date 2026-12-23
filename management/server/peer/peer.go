@@ -175,6 +175,9 @@ type Flags struct {
 
 	PQMLKEMEnabled bool
 	PQMLKEMStrict  bool
+
+	// SSHServerPort is the port the peer's NetBird SSH server is reachable on; 0 and 22 mean the default.
+	SSHServerPort int32
 }
 
 // PeerSystemMeta is a metadata of a Peer machine system
@@ -637,5 +640,6 @@ func (f Flags) isEqual(other Flags) bool {
 		f.LazyConnectionEnabled == other.LazyConnectionEnabled &&
 		f.DisableIPv6 == other.DisableIPv6 &&
 		f.PQMLKEMEnabled == other.PQMLKEMEnabled &&
-		f.PQMLKEMStrict == other.PQMLKEMStrict
+		f.PQMLKEMStrict == other.PQMLKEMStrict &&
+		f.SSHServerPort == other.SSHServerPort
 }

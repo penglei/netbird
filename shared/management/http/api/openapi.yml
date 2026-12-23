@@ -1058,6 +1058,11 @@ components:
           description: Indicates whether ML-KEM post-quantum key exchange is in strict mode in this peer's local settings, before the account's minimum mode is applied
           type: boolean
           example: false
+        ssh_server_port:
+          description: Port the peer's NetBird SSH server is reachable on. 0 or 22 is the default, where the server takes over port 22. Only reported by clients that support another port.
+          type: integer
+          format: int32
+          example: 22022
     PeerTemporaryAccessRequest:
       type: object
       properties:

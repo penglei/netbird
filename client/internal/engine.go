@@ -163,6 +163,9 @@ type EngineConfig struct {
 	EnableSSHRemotePortForwarding *bool
 	DisableSSHAuth                *bool
 
+	// SSHServerPort is the port the NetBird SSH server is reachable on.
+	SSHServerPort int
+
 	DNSRouteInterval time.Duration
 
 	// ForceRelay skips direct connections and always uses a relay.
@@ -1500,6 +1503,7 @@ func (e *Engine) applyInfoFlags(info *system.Info) {
 		e.config.EnableSSHRemotePortForwarding,
 		e.config.DisableSSHAuth,
 		&e.config.RemoteJobsAllowed,
+		e.config.SSHServerPort,
 	)
 	running := pqkem.Mode(e.pqRunning.Load())
 	info.SetPQMLKEM(running.Enabled(), running.Strict())

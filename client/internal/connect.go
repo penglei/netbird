@@ -733,6 +733,7 @@ func createEngineConfig(key wgtypes.Key, config *profilemanager.Config, peerConf
 		EnableSSHLocalPortForwarding:  config.EnableSSHLocalPortForwarding,
 		EnableSSHRemotePortForwarding: config.EnableSSHRemotePortForwarding,
 		DisableSSHAuth:                config.DisableSSHAuth,
+		SSHServerPort:                 config.SSHServerPortValue(),
 		DNSRouteInterval:              config.DNSRouteInterval,
 		ForceRelay:                    config.ForceRelayInEffect(),
 		MLKEMEnabled:                  mlkemEnabled,
@@ -851,6 +852,7 @@ func loginToManagement(ctx context.Context, client mgm.Client, pubSSHKey []byte,
 		config.EnableSSHRemotePortForwarding,
 		config.DisableSSHAuth,
 		config.RemoteJobsAllowed,
+		config.SSHServerPortValue(),
 	)
 	// The Management floor arrives with this login, so report the local mode; the engine
 	// reports the mode it runs once it starts.

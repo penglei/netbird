@@ -463,6 +463,10 @@ func setSSHSetConfigFields(req *proto.SetConfigRequest, cmd *cobra.Command) {
 		sshJWTCacheTTL32 := int32(sshJWTCacheTTL)
 		req.SshJWTCacheTTL = &sshJWTCacheTTL32
 	}
+	if cmd.Flag(sshServerPortFlag).Changed {
+		sshServerPort32 := int32(sshServerPort)
+		req.SshServerPort = &sshServerPort32
+	}
 }
 
 // setVNCSetConfigFields is setSSHSetConfigFields for the VNC server flags.
@@ -725,6 +729,9 @@ func applySSHFlagsToConfig(cmd *cobra.Command, ic *profilemanager.ConfigInput) {
 	if cmd.Flag(sshJWTCacheTTLFlag).Changed {
 		ic.SSHJWTCacheTTL = &sshJWTCacheTTL
 	}
+	if cmd.Flag(sshServerPortFlag).Changed {
+		ic.SSHServerPort = &sshServerPort
+	}
 }
 
 // setSSHLoginFields copies the SSH server flags the user actually passed
@@ -752,6 +759,10 @@ func setSSHLoginFields(req *proto.LoginRequest, cmd *cobra.Command) {
 	if cmd.Flag(sshJWTCacheTTLFlag).Changed {
 		sshJWTCacheTTL32 := int32(sshJWTCacheTTL)
 		req.SshJWTCacheTTL = &sshJWTCacheTTL32
+	}
+	if cmd.Flag(sshServerPortFlag).Changed {
+		sshServerPort32 := int32(sshServerPort)
+		req.SshServerPort = &sshServerPort32
 	}
 }
 

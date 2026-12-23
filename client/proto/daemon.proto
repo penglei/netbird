@@ -254,6 +254,10 @@ message LoginRequest {
   optional bool enableSSHRemotePortForwarding = 37;
   optional bool disableSSHAuth = 38;
   optional int32 sshJWTCacheTTL = 39;
+  // Port the NetBird SSH server is reachable on. The default, 22, keeps the
+  // upstream behaviour of redirecting port 22 to the server; any other port is
+  // forwarded to it instead, leaving 22 to the system SSH server.
+  optional int32 sshServerPort = 49;
   optional bool disable_ipv6 = 40;
 
   optional bool enable_local_metrics = 41;
@@ -868,6 +872,7 @@ message SetConfigRequest {
   optional bool enableSSHRemotePortForwarding = 32;
   optional bool disableSSHAuth = 33;
   optional int32 sshJWTCacheTTL = 34;
+  optional int32 sshServerPort = 44;
   optional bool disable_ipv6 = 35;
 
   optional bool enable_local_metrics = 36;

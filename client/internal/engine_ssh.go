@@ -28,8 +28,21 @@ type sshServer interface {
 	AuthConfig() *sshauth.Config
 }
 
+// setupSSHPortRedirection makes the SSH server, which listens on
+// sshserver.InternalSSHPort, reachable on the configured port. With the default
+// port, 22, that is the redirect NetBird SSH has always installed. Any other
+// port leaves 22 to the machine's own SSH server; the internal port needs no
+// redirect at all.
 func (e *Engine) setupSSHPortRedirection() error {
 	if e.firewall == nil || e.wgInterface == nil {
+		return nil
+	}
+
+	port := e.config.SSHServerPort
+	if port == 0 {
+		port = sshserver.DefaultSSHPort
+	}
+	if port == sshserver.InternalSSHPort {
 		return nil
 	}
 
@@ -38,16 +51,16 @@ func (e *Engine) setupSSHPortRedirection() error {
 		return errors.New("invalid local NetBird address")
 	}
 
-	if err := e.firewall.AddInboundDNAT(localAddr, firewallManager.ProtocolTCP, 22, 22022); err != nil {
+	if err := e.firewall.AddInboundDNAT(localAddr, firewallManager.ProtocolTCP, uint16(port), sshserver.InternalSSHPort); err != nil {
 		return fmt.Errorf("add SSH port redirection: %w", err)
 	}
-	log.Infof("SSH port redirection enabled: %s:22 -> %s:22022", localAddr, localAddr)
+	log.Infof("SSH port redirection enabled: %s:%d -> %s:%d", localAddr, port, localAddr, sshserver.InternalSSHPort)
 
 	if v6 := e.wgInterface.Address().IPv6; v6.IsValid() {
-		if err := e.firewall.AddInboundDNAT(v6, firewallManager.ProtocolTCP, 22, 22022); err != nil {
+		if err := e.firewall.AddInboundDNAT(v6, firewallManager.ProtocolTCP, uint16(port), sshserver.InternalSSHPort); err != nil {
 			log.Warnf("failed to add IPv6 SSH port redirection: %v", err)
 		} else {
-			log.Infof("SSH port redirection enabled: [%s]:22 -> [%s]:22022", v6, v6)
+			log.Infof("SSH port redirection enabled: [%s]:%d -> [%s]:%d", v6, port, v6, sshserver.InternalSSHPort)
 		}
 	}
 
@@ -348,18 +361,26 @@ func (e *Engine) cleanupSSHPortRedirection() error {
 		return nil
 	}
 
+	port := e.config.SSHServerPort
+	if port == 0 {
+		port = sshserver.DefaultSSHPort
+	}
+	if port == sshserver.InternalSSHPort {
+		return nil
+	}
+
 	localAddr := e.wgInterface.Address().IP
 	if !localAddr.IsValid() {
 		return errors.New("invalid local NetBird address")
 	}
 
-	if err := e.firewall.RemoveInboundDNAT(localAddr, firewallManager.ProtocolTCP, 22, 22022); err != nil {
+	if err := e.firewall.RemoveInboundDNAT(localAddr, firewallManager.ProtocolTCP, uint16(port), sshserver.InternalSSHPort); err != nil {
 		return fmt.Errorf("remove SSH port redirection: %w", err)
 	}
-	log.Debugf("SSH port redirection removed: %s:22 -> %s:22022", localAddr, localAddr)
+	log.Debugf("SSH port redirection removed: %s:%d -> %s:%d", localAddr, port, localAddr, sshserver.InternalSSHPort)
 
 	if v6 := e.wgInterface.Address().IPv6; v6.IsValid() {
-		if err := e.firewall.RemoveInboundDNAT(v6, firewallManager.ProtocolTCP, 22, 22022); err != nil {
+		if err := e.firewall.RemoveInboundDNAT(v6, firewallManager.ProtocolTCP, uint16(port), sshserver.InternalSSHPort); err != nil {
 			log.Debugf("failed to remove IPv6 SSH port redirection: %v", err)
 		}
 	}
