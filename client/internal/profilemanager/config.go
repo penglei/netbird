@@ -27,6 +27,7 @@ import (
 	"github.com/netbirdio/netbird/client/internal/routemanager/dynamic"
 	"github.com/netbirdio/netbird/client/mdm"
 	"github.com/netbirdio/netbird/client/ssh"
+	sshserver "github.com/netbirdio/netbird/client/ssh/server"
 	mgm "github.com/netbirdio/netbird/shared/management/client"
 	"github.com/netbirdio/netbird/shared/management/domain"
 	"github.com/netbirdio/netbird/util"
@@ -78,6 +79,7 @@ type ConfigInput struct {
 	EnableSSHRemotePortForwarding *bool
 	DisableSSHAuth                *bool
 	SSHJWTCacheTTL                *int
+	SSHServerPort                 *int
 	NATExternalIPs                []string
 	CustomDNSAddress              []byte
 	RosenpassEnabled              *bool
@@ -145,6 +147,7 @@ type Config struct {
 	EnableSSHRemotePortForwarding *bool
 	DisableSSHAuth                *bool
 	SSHJWTCacheTTL                *int
+	SSHServerPort                 *int
 
 	DisableClientRoutes bool
 	DisableServerRoutes bool
@@ -422,6 +425,13 @@ func (config *Config) resolveUnsetDefaults() (updated bool) {
 	if config.SSHJWTCacheTTL == nil {
 		// A zero TTL disables the JWT cache, which is what no value meant.
 		config.SSHJWTCacheTTL = new(int)
+		updated = true
+	}
+
+	if config.SSHServerPort == nil {
+		// No value meant the port NetBird SSH has always answered on.
+		port := sshserver.DefaultSSHPort
+		config.SSHServerPort = &port
 		updated = true
 	}
 
@@ -788,6 +798,17 @@ func (config *Config) apply(input ConfigInput) (updated bool, err error) {
 		}
 		config.DisableSSHAuth = input.DisableSSHAuth
 		updated = true
+	}
+
+	if input.SSHServerPort != nil {
+		if *input.SSHServerPort < 1 || *input.SSHServerPort > 65535 {
+			return updated, fmt.Errorf("invalid SSH server port %d: must be between 1 and 65535", *input.SSHServerPort)
+		}
+		if *input.SSHServerPort != *config.SSHServerPort {
+			log.Infof("setting the SSH server port to %d", *input.SSHServerPort)
+			config.SSHServerPort = input.SSHServerPort
+			updated = true
+		}
 	}
 
 	if input.SSHJWTCacheTTL != nil && *input.SSHJWTCacheTTL != *config.SSHJWTCacheTTL {
@@ -1692,4 +1713,12 @@ func ConfigFromJSON(jsonStr string) (*Config, error) {
 	}
 
 	return config, nil
+}
+
+// SSHServerPortValue is the port the NetBird SSH server is reachable on.
+func (config *Config) SSHServerPortValue() int {
+	if config.SSHServerPort != nil && *config.SSHServerPort > 0 {
+		return *config.SSHServerPort
+	}
+	return sshserver.DefaultSSHPort
 }

@@ -345,9 +345,13 @@ type LoginRequest struct {
 	EnableSSHRemotePortForwarding *bool   `protobuf:"varint,37,opt,name=enableSSHRemotePortForwarding,proto3,oneof" json:"enableSSHRemotePortForwarding,omitempty"`
 	DisableSSHAuth                *bool   `protobuf:"varint,38,opt,name=disableSSHAuth,proto3,oneof" json:"disableSSHAuth,omitempty"`
 	SshJWTCacheTTL                *int32  `protobuf:"varint,39,opt,name=sshJWTCacheTTL,proto3,oneof" json:"sshJWTCacheTTL,omitempty"`
-	DisableIpv6                   *bool   `protobuf:"varint,40,opt,name=disable_ipv6,json=disableIpv6,proto3,oneof" json:"disable_ipv6,omitempty"`
-	EnableLocalMetrics            *bool   `protobuf:"varint,41,opt,name=enable_local_metrics,json=enableLocalMetrics,proto3,oneof" json:"enable_local_metrics,omitempty"`
-	LocalMetricsAddress           *string `protobuf:"bytes,42,opt,name=local_metrics_address,json=localMetricsAddress,proto3,oneof" json:"local_metrics_address,omitempty"`
+	// Port the NetBird SSH server is reachable on. The default, 22, keeps the
+	// upstream behaviour of redirecting port 22 to the server; any other port is
+	// forwarded to it instead, leaving 22 to the system SSH server.
+	SshServerPort       *int32  `protobuf:"varint,49,opt,name=sshServerPort,proto3,oneof" json:"sshServerPort,omitempty"`
+	DisableIpv6         *bool   `protobuf:"varint,40,opt,name=disable_ipv6,json=disableIpv6,proto3,oneof" json:"disable_ipv6,omitempty"`
+	EnableLocalMetrics  *bool   `protobuf:"varint,41,opt,name=enable_local_metrics,json=enableLocalMetrics,proto3,oneof" json:"enable_local_metrics,omitempty"`
+	LocalMetricsAddress *string `protobuf:"bytes,42,opt,name=local_metrics_address,json=localMetricsAddress,proto3,oneof" json:"local_metrics_address,omitempty"`
 	// remoteJobsAllowed opts the peer into management-requested remote jobs
 	// (e.g. debug bundles). Absent leaves the stored value unchanged.
 	RemoteJobsAllowed  *bool `protobuf:"varint,43,opt,name=remoteJobsAllowed,proto3,oneof" json:"remoteJobsAllowed,omitempty"`
@@ -666,6 +670,13 @@ func (x *LoginRequest) GetDisableSSHAuth() bool {
 func (x *LoginRequest) GetSshJWTCacheTTL() int32 {
 	if x != nil && x.SshJWTCacheTTL != nil {
 		return *x.SshJWTCacheTTL
+	}
+	return 0
+}
+
+func (x *LoginRequest) GetSshServerPort() int32 {
+	if x != nil && x.SshServerPort != nil {
+		return *x.SshServerPort
 	}
 	return 0
 }
@@ -4737,6 +4748,7 @@ type SetConfigRequest struct {
 	EnableSSHRemotePortForwarding *bool                `protobuf:"varint,32,opt,name=enableSSHRemotePortForwarding,proto3,oneof" json:"enableSSHRemotePortForwarding,omitempty"`
 	DisableSSHAuth                *bool                `protobuf:"varint,33,opt,name=disableSSHAuth,proto3,oneof" json:"disableSSHAuth,omitempty"`
 	SshJWTCacheTTL                *int32               `protobuf:"varint,34,opt,name=sshJWTCacheTTL,proto3,oneof" json:"sshJWTCacheTTL,omitempty"`
+	SshServerPort                 *int32               `protobuf:"varint,44,opt,name=sshServerPort,proto3,oneof" json:"sshServerPort,omitempty"`
 	DisableIpv6                   *bool                `protobuf:"varint,35,opt,name=disable_ipv6,json=disableIpv6,proto3,oneof" json:"disable_ipv6,omitempty"`
 	EnableLocalMetrics            *bool                `protobuf:"varint,36,opt,name=enable_local_metrics,json=enableLocalMetrics,proto3,oneof" json:"enable_local_metrics,omitempty"`
 	LocalMetricsAddress           *string              `protobuf:"bytes,37,opt,name=local_metrics_address,json=localMetricsAddress,proto3,oneof" json:"local_metrics_address,omitempty"`
@@ -5022,6 +5034,13 @@ func (x *SetConfigRequest) GetDisableSSHAuth() bool {
 func (x *SetConfigRequest) GetSshJWTCacheTTL() int32 {
 	if x != nil && x.SshJWTCacheTTL != nil {
 		return *x.SshJWTCacheTTL
+	}
+	return 0
+}
+
+func (x *SetConfigRequest) GetSshServerPort() int32 {
+	if x != nil && x.SshServerPort != nil {
+		return *x.SshServerPort
 	}
 	return 0
 }
@@ -7844,7 +7863,7 @@ var File_daemon_proto protoreflect.FileDescriptor
 const file_daemon_proto_rawDesc = "" +
 	"\n" +
 	"\fdaemon.proto\x12\x06daemon\x1a google/protobuf/descriptor.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1egoogle/protobuf/duration.proto\"\x0e\n" +
-	"\fEmptyRequest\"\xa0\x17\n" +
+	"\fEmptyRequest\"\xdd\x17\n" +
 	"\fLoginRequest\x12\x1a\n" +
 	"\bsetupKey\x18\x01 \x01(\tR\bsetupKey\x12&\n" +
 	"\fpreSharedKey\x18\x02 \x01(\tB\x02\x18\x01R\fpreSharedKey\x12$\n" +
@@ -7888,17 +7907,18 @@ const file_daemon_proto_rawDesc = "" +
 	"\x1cenableSSHLocalPortForwarding\x18$ \x01(\bH\x17R\x1cenableSSHLocalPortForwarding\x88\x01\x01\x12I\n" +
 	"\x1denableSSHRemotePortForwarding\x18% \x01(\bH\x18R\x1denableSSHRemotePortForwarding\x88\x01\x01\x12+\n" +
 	"\x0edisableSSHAuth\x18& \x01(\bH\x19R\x0edisableSSHAuth\x88\x01\x01\x12+\n" +
-	"\x0esshJWTCacheTTL\x18' \x01(\x05H\x1aR\x0esshJWTCacheTTL\x88\x01\x01\x12&\n" +
-	"\fdisable_ipv6\x18( \x01(\bH\x1bR\vdisableIpv6\x88\x01\x01\x125\n" +
-	"\x14enable_local_metrics\x18) \x01(\bH\x1cR\x12enableLocalMetrics\x88\x01\x01\x127\n" +
-	"\x15local_metrics_address\x18* \x01(\tH\x1dR\x13localMetricsAddress\x88\x01\x01\x121\n" +
-	"\x11remoteJobsAllowed\x18+ \x01(\bH\x1eR\x11remoteJobsAllowed\x88\x01\x01\x12/\n" +
-	"\x10serverVNCAllowed\x18, \x01(\bH\x1fR\x10serverVNCAllowed\x88\x01\x01\x123\n" +
-	"\x12disableVNCApproval\x18- \x01(\bH R\x12disableVNCApproval\x88\x01\x01\x12$\n" +
-	"\vforce_relay\x18. \x01(\bH!R\n" +
+	"\x0esshJWTCacheTTL\x18' \x01(\x05H\x1aR\x0esshJWTCacheTTL\x88\x01\x01\x12)\n" +
+	"\rsshServerPort\x181 \x01(\x05H\x1bR\rsshServerPort\x88\x01\x01\x12&\n" +
+	"\fdisable_ipv6\x18( \x01(\bH\x1cR\vdisableIpv6\x88\x01\x01\x125\n" +
+	"\x14enable_local_metrics\x18) \x01(\bH\x1dR\x12enableLocalMetrics\x88\x01\x01\x127\n" +
+	"\x15local_metrics_address\x18* \x01(\tH\x1eR\x13localMetricsAddress\x88\x01\x01\x121\n" +
+	"\x11remoteJobsAllowed\x18+ \x01(\bH\x1fR\x11remoteJobsAllowed\x88\x01\x01\x12/\n" +
+	"\x10serverVNCAllowed\x18, \x01(\bH R\x10serverVNCAllowed\x88\x01\x01\x123\n" +
+	"\x12disableVNCApproval\x18- \x01(\bH!R\x12disableVNCApproval\x88\x01\x01\x12$\n" +
+	"\vforce_relay\x18. \x01(\bH\"R\n" +
 	"forceRelay\x88\x01\x01\x12+\n" +
-	"\x0epqMlkemEnabled\x18/ \x01(\bH\"R\x0epqMlkemEnabled\x88\x01\x01\x12)\n" +
-	"\rpqMlkemStrict\x180 \x01(\bH#R\rpqMlkemStrict\x88\x01\x01B\x13\n" +
+	"\x0epqMlkemEnabled\x18/ \x01(\bH#R\x0epqMlkemEnabled\x88\x01\x01\x12)\n" +
+	"\rpqMlkemStrict\x180 \x01(\bH$R\rpqMlkemStrict\x88\x01\x01B\x13\n" +
 	"\x11_rosenpassEnabledB\x10\n" +
 	"\x0e_interfaceNameB\x10\n" +
 	"\x0e_wireguardPortB\x17\n" +
@@ -7925,7 +7945,8 @@ const file_daemon_proto_rawDesc = "" +
 	"\x1d_enableSSHLocalPortForwardingB \n" +
 	"\x1e_enableSSHRemotePortForwardingB\x11\n" +
 	"\x0f_disableSSHAuthB\x11\n" +
-	"\x0f_sshJWTCacheTTLB\x0f\n" +
+	"\x0f_sshJWTCacheTTLB\x10\n" +
+	"\x0e_sshServerPortB\x0f\n" +
 	"\r_disable_ipv6B\x17\n" +
 	"\x15_enable_local_metricsB\x18\n" +
 	"\x16_local_metrics_addressB\x14\n" +
@@ -8277,7 +8298,7 @@ const file_daemon_proto_rawDesc = "" +
 	"\f_profileNameB\v\n" +
 	"\t_username\"'\n" +
 	"\x15SwitchProfileResponse\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\tR\x02id\"\xc9\x15\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\"\x86\x16\n" +
 	"\x10SetConfigRequest\x12\x1a\n" +
 	"\busername\x18\x01 \x01(\tR\busername\x12 \n" +
 	"\vprofileName\x18\x02 \x01(\tR\vprofileName\x12$\n" +
@@ -8316,17 +8337,18 @@ const file_daemon_proto_rawDesc = "" +
 	"\x1cenableSSHLocalPortForwarding\x18\x1f \x01(\bH\x14R\x1cenableSSHLocalPortForwarding\x88\x01\x01\x12I\n" +
 	"\x1denableSSHRemotePortForwarding\x18  \x01(\bH\x15R\x1denableSSHRemotePortForwarding\x88\x01\x01\x12+\n" +
 	"\x0edisableSSHAuth\x18! \x01(\bH\x16R\x0edisableSSHAuth\x88\x01\x01\x12+\n" +
-	"\x0esshJWTCacheTTL\x18\" \x01(\x05H\x17R\x0esshJWTCacheTTL\x88\x01\x01\x12&\n" +
-	"\fdisable_ipv6\x18# \x01(\bH\x18R\vdisableIpv6\x88\x01\x01\x125\n" +
-	"\x14enable_local_metrics\x18$ \x01(\bH\x19R\x12enableLocalMetrics\x88\x01\x01\x127\n" +
-	"\x15local_metrics_address\x18% \x01(\tH\x1aR\x13localMetricsAddress\x88\x01\x01\x121\n" +
-	"\x11remoteJobsAllowed\x18& \x01(\bH\x1bR\x11remoteJobsAllowed\x88\x01\x01\x12/\n" +
-	"\x10serverVNCAllowed\x18' \x01(\bH\x1cR\x10serverVNCAllowed\x88\x01\x01\x123\n" +
-	"\x12disableVNCApproval\x18( \x01(\bH\x1dR\x12disableVNCApproval\x88\x01\x01\x12$\n" +
-	"\vforce_relay\x18) \x01(\bH\x1eR\n" +
+	"\x0esshJWTCacheTTL\x18\" \x01(\x05H\x17R\x0esshJWTCacheTTL\x88\x01\x01\x12)\n" +
+	"\rsshServerPort\x18, \x01(\x05H\x18R\rsshServerPort\x88\x01\x01\x12&\n" +
+	"\fdisable_ipv6\x18# \x01(\bH\x19R\vdisableIpv6\x88\x01\x01\x125\n" +
+	"\x14enable_local_metrics\x18$ \x01(\bH\x1aR\x12enableLocalMetrics\x88\x01\x01\x127\n" +
+	"\x15local_metrics_address\x18% \x01(\tH\x1bR\x13localMetricsAddress\x88\x01\x01\x121\n" +
+	"\x11remoteJobsAllowed\x18& \x01(\bH\x1cR\x11remoteJobsAllowed\x88\x01\x01\x12/\n" +
+	"\x10serverVNCAllowed\x18' \x01(\bH\x1dR\x10serverVNCAllowed\x88\x01\x01\x123\n" +
+	"\x12disableVNCApproval\x18( \x01(\bH\x1eR\x12disableVNCApproval\x88\x01\x01\x12$\n" +
+	"\vforce_relay\x18) \x01(\bH\x1fR\n" +
 	"forceRelay\x88\x01\x01\x12+\n" +
-	"\x0epqMlkemEnabled\x18* \x01(\bH\x1fR\x0epqMlkemEnabled\x88\x01\x01\x12)\n" +
-	"\rpqMlkemStrict\x18+ \x01(\bH R\rpqMlkemStrict\x88\x01\x01B\x13\n" +
+	"\x0epqMlkemEnabled\x18* \x01(\bH R\x0epqMlkemEnabled\x88\x01\x01\x12)\n" +
+	"\rpqMlkemStrict\x18+ \x01(\bH!R\rpqMlkemStrict\x88\x01\x01B\x13\n" +
 	"\x11_rosenpassEnabledB\x10\n" +
 	"\x0e_interfaceNameB\x10\n" +
 	"\x0e_wireguardPortB\x17\n" +
@@ -8350,7 +8372,8 @@ const file_daemon_proto_rawDesc = "" +
 	"\x1d_enableSSHLocalPortForwardingB \n" +
 	"\x1e_enableSSHRemotePortForwardingB\x11\n" +
 	"\x0f_disableSSHAuthB\x11\n" +
-	"\x0f_sshJWTCacheTTLB\x0f\n" +
+	"\x0f_sshJWTCacheTTLB\x10\n" +
+	"\x0e_sshServerPortB\x0f\n" +
 	"\r_disable_ipv6B\x17\n" +
 	"\x15_enable_local_metricsB\x18\n" +
 	"\x16_local_metrics_addressB\x14\n" +

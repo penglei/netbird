@@ -4425,6 +4425,9 @@ type PeerLocalFlags struct {
 	// PqMlkemStrict Indicates whether ML-KEM post-quantum key exchange is in strict mode in this peer's local settings, before the account's minimum mode is applied
 	PqMlkemStrict *bool `json:"pq_mlkem_strict,omitempty"`
 
+	// SshServerPort Port the peer's NetBird SSH server is reachable on. 0 or 22 is the default, where the server takes over port 22. Only reported by clients that support another port.
+	SshServerPort *int32 `json:"ssh_server_port,omitempty"`
+
 	// RemoteJobsAllowed Indicates whether the peer has opted into management-requested remote jobs (e.g. debug bundles)
 	RemoteJobsAllowed *bool `json:"remote_jobs_allowed,omitempty"`
 

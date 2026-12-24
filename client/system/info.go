@@ -85,6 +85,9 @@ type Info struct {
 	EnableSSHRemotePortForwarding bool
 	DisableSSHAuth                bool
 
+	// SSHServerPort is the port the NetBird SSH server is reachable on.
+	SSHServerPort int
+
 	// PQMLKEMEnabled and PQMLKEMStrict are the ML-KEM mode the client runs, with the
 	// Management floor applied.
 	PQMLKEMEnabled bool
@@ -102,6 +105,7 @@ func (i *Info) SetFlags(
 	enableSSHRoot, enableSSHSFTP, enableSSHLocalPortForwarding, enableSSHRemotePortForwarding *bool,
 	disableSSHAuth *bool,
 	remoteJobsAllowed *bool,
+	sshServerPort int,
 ) {
 	i.RosenpassEnabled = rosenpassEnabled
 	i.RosenpassPermissive = rosenpassPermissive
@@ -140,6 +144,7 @@ func (i *Info) SetFlags(
 	if disableSSHAuth != nil {
 		i.DisableSSHAuth = *disableSSHAuth
 	}
+	i.SSHServerPort = sshServerPort
 }
 
 // SetPQMLKEM sets the ML-KEM mode the client runs. Strict is reported only together

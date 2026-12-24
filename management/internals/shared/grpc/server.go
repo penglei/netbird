@@ -648,6 +648,7 @@ func extractPeerMeta(ctx context.Context, meta *proto.PeerSystemMeta) nbpeer.Pee
 			DisableIPv6:           meta.GetFlags().GetDisableIPv6(),
 			PQMLKEMEnabled:        meta.GetFlags().GetPqMlkemEnabled(),
 			PQMLKEMStrict:         meta.GetFlags().GetPqMlkemStrict(),
+			SSHServerPort:         meta.GetFlags().GetSshServerPort(),
 		},
 		Files:              files,
 		Capabilities:       capabilitiesToInt32(meta.GetCapabilities()),

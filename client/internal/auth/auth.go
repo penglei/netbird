@@ -375,6 +375,7 @@ func (a *Auth) setSystemInfoFlags(info *system.Info) {
 		a.config.EnableSSHRemotePortForwarding,
 		a.config.DisableSSHAuth,
 		a.config.RemoteJobsAllowed,
+		a.config.SSHServerPortValue(),
 	)
 	local := pqkem.ModeOf(a.config.MLKEMInEffect())
 	info.SetPQMLKEM(local.Enabled(), local.Strict())

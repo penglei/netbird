@@ -1089,6 +1089,7 @@ func infoToMetaData(info *system.Info) *proto.PeerSystemMeta {
 
 			PqMlkemEnabled: info.PQMLKEMEnabled,
 			PqMlkemStrict:  info.PQMLKEMStrict,
+			SshServerPort:  int32(info.SSHServerPort),
 		},
 
 		Capabilities: peerCapabilities(*info),

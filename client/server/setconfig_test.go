@@ -87,6 +87,7 @@ func TestSetConfig_AllFieldsSaved(t *testing.T) {
 	disableIPv6 := true
 	mtu := int64(1280)
 	sshJWTCacheTTL := int32(300)
+	sshServerPort := int32(22022)
 	enableLocalMetrics := true
 	localMetricsAddress := "127.0.0.1:9292"
 
@@ -126,6 +127,7 @@ func TestSetConfig_AllFieldsSaved(t *testing.T) {
 		DnsRouteInterval:     durationpb.New(2 * time.Minute),
 		Mtu:                  &mtu,
 		SshJWTCacheTTL:       &sshJWTCacheTTL,
+		SshServerPort:        &sshServerPort,
 		EnableLocalMetrics:   &enableLocalMetrics,
 		LocalMetricsAddress:  &localMetricsAddress,
 	}
@@ -186,6 +188,8 @@ func TestSetConfig_AllFieldsSaved(t *testing.T) {
 	require.Equal(t, uint16(mtu), cfg.MTU)
 	require.NotNil(t, cfg.SSHJWTCacheTTL)
 	require.Equal(t, int(sshJWTCacheTTL), *cfg.SSHJWTCacheTTL)
+	require.NotNil(t, cfg.SSHServerPort)
+	require.Equal(t, int(sshServerPort), *cfg.SSHServerPort)
 	require.Equal(t, enableLocalMetrics, cfg.LocalMetricsEnabled)
 	require.Equal(t, localMetricsAddress, cfg.LocalMetricsAddress)
 
@@ -246,6 +250,7 @@ func verifyAllFieldsCovered(t *testing.T, req *proto.SetConfigRequest) {
 		"EnableSSHRemotePortForwarding": true,
 		"DisableSSHAuth":                true,
 		"SshJWTCacheTTL":                true,
+		"SshServerPort":                 true,
 		"EnableLocalMetrics":            true,
 		"LocalMetricsAddress":           true,
 	}
@@ -312,6 +317,7 @@ func TestCLIFlags_MappedToSetConfig(t *testing.T) {
 		"enable-ssh-remote-port-forwarding": "EnableSSHRemotePortForwarding",
 		"disable-ssh-auth":                  "DisableSSHAuth",
 		"ssh-jwt-cache-ttl":                 "SshJWTCacheTTL",
+		"ssh-server-port":                   "SshServerPort",
 		"enable-local-metrics":              "EnableLocalMetrics",
 		"local-metrics-address":             "LocalMetricsAddress",
 	}

@@ -691,6 +691,10 @@ func (s *Server) setConfigInputFromRequest(msg *proto.SetConfigRequest, resolved
 		ttl := int(*msg.SshJWTCacheTTL)
 		config.SSHJWTCacheTTL = &ttl
 	}
+	if msg.SshServerPort != nil {
+		port := int(*msg.SshServerPort)
+		config.SSHServerPort = &port
+	}
 	if msg.Mtu != nil {
 		mtu := uint16(*msg.Mtu)
 		config.MTU = &mtu

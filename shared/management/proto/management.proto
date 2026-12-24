@@ -250,6 +250,10 @@ message Flags {
   // client reports its meta again when either changes.
   bool pqMlkemEnabled = 19;
   bool pqMlkemStrict = 20;
+
+  // sshServerPort is the port the peer's NetBird SSH server is reachable on.
+  // Unset (0) means 22, the upstream default.
+  int32 sshServerPort = 21;
 }
 
 // PeerCapability represents a feature the client binary supports.
